@@ -37,7 +37,18 @@ const IMG={
  "r_zip_studio": "assets/img/r_zip_studio.jpg",
  "r_crew": "assets/img/r_crew.jpg"
 };
+// SHMITT GRID SET — фото от бренда (Кума, Telegram, 23.11): ключ g<номер> = assets/img/g<номер>.jpg
+// тёмно-синий 120–136 · чёрный 137–146 · серый меланж 147–167
+for(let n=120;n<=167;n++)if(![132,141,166].includes(n))IMG["g"+n]="assets/img/g"+n+".jpg";
+const GRID_HD="Плотное зип-худи с клетчатым подкладом. Плотный футер с начёсом · 450 GSM. Можно заказать комплектом со штанами или отдельно.";
+const GRID_PT="Широкие комфортные джоггеры с затяжками. Плотный футер с начёсом · 450 GSM. Можно заказать комплектом с зип-худи или отдельно.";
 const P=[
+ {id:"grid-zip-navy",name:"Зип-худи GRID SET тёмно-синее",cat:"Толстовки",col:"Grid Set",price:4190,img:["g126","g124","g133","g130","g128"],tag:"New",n:31,sizes:["S","M","L","XL"],comp:"Плотный футер с начёсом, 450 GSM.",desc:GRID_HD},
+ {id:"grid-zip-grey",name:"Зип-худи GRID SET серое",cat:"Толстовки",col:"Grid Set",price:4190,img:["g167","g162","g164","g147","g158"],tag:"New",n:32,sizes:["S","M","L","XL"],comp:"Плотный футер с начёсом, 450 GSM.",desc:GRID_HD},
+ {id:"grid-zip-black",name:"Зип-худи GRID SET чёрное",cat:"Толстовки",col:"Grid Set",price:4190,img:["g146","g137","g139","g144"],tag:"New",n:33,sizes:["S","M","L","XL"],comp:"Плотный футер с начёсом, 450 GSM.",desc:GRID_HD},
+ {id:"grid-pants-grey",name:"Штаны GRID SET серые",cat:"Штаны",col:"Grid Set",price:2990,img:["g150","g148","g157","g159","g163"],tag:"New",n:34,sizes:["S","M","L","XL"],comp:"Плотный футер с начёсом, 450 GSM.",desc:GRID_PT},
+ {id:"grid-pants-navy",name:"Штаны GRID SET тёмно-синие",cat:"Штаны",col:"Grid Set",price:2990,img:["g123","g125","g122","g121"],tag:"New",n:35,sizes:["S","M","L","XL"],comp:"Плотный футер с начёсом, 450 GSM.",desc:GRID_PT},
+ {id:"grid-pants-black",name:"Штаны GRID SET чёрные",cat:"Штаны",col:"Grid Set",price:2990,img:["g145","g138","g140","g143","g127"],tag:"New",n:36,sizes:["S","M","L","XL"],comp:"Плотный футер с начёсом, 450 GSM.",desc:GRID_PT},
  {id:"arzyshmit-zip",name:"Black Zip Hoodie ARZYSHMIT",cat:"Толстовки",col:"Drop 01",price:3990,img:["r_zip_studio","r_zip_mtn"],tag:"Хит",n:9,desc:"Чёрное зип-худи свободного кроя с вышивкой ARZYSHMIT. Двойной капюшон, металлическая молния. Бесплатная доставка."},
  {id:"erkindik-white",name:"Футболка ERKINDIK белая",cat:"Футболки",col:"Drop 01",price:2490,img:["r_erk_white","r_erk_black"],tag:"New",n:10,desc:"ERKINDIK T-SHIRT. 100% хлопок, размеры S–XXL. Принт с монументом Эркиндик на груди и спине."},
  {id:"erkindik-black",name:"Футболка ERKINDIK чёрная",cat:"Футболки",col:"Drop 01",price:2490,img:["r_erk_black","r_erk_white"],tag:"New",n:8,desc:"ERKINDIK T-SHIRT. 100% хлопок, размеры S–XXL. Большой принт ERKINDIK с монументом на спине."},
@@ -62,7 +73,7 @@ const P=[
  {id:"sticker-pack",name:"Набор нашивок и стикеров",cat:"Аксессуары",col:"Drop 01",price:800,img:["patches","redtag"],n:20,desc:"Нашивка с муравьём и набор стикеров: aim high, built by everyone, горы."}
 ];
 const CATS=["Штаны","Футболки","Сумки","Головные уборы","Аксессуары","Рюкзаки","Вейкбординг","Сноубординг","Куртки","Шорты","Разгрузки","Толстовки","Жилеты","Фото/Видео","Спорт"];
-const COLS=["Drop 01","Mountain","Essentials"];
+const COLS=["Grid Set","Drop 01","Mountain","Essentials"];
 const PMIN=500,PMAX=25000;
 const NEWS=[
  {d:"02.11.2026",t:"Футболки ERKINDIK уже в каталоге",p:"100% хлопок, размеры S–XXL. Белая и чёрная.",img:"r_erk_black"},
@@ -141,8 +152,8 @@ function head(t,crumb){return `<section class="ph-head"><div class="wrap"><div c
 function band(img,title,sub){return `<section class="plx band"><div class="plx-bg" style="background-image:url(${IMG[img]})"></div><div class="in"><span class="ant-w"></span><h2>${title}</h2><p>${sub}</p></div></section>`}
 function slider(id,items,wide){return `<div class="slider${wide?" wide":""}" data-slider="${id}"><div class="track">${items.map(s=>`<figure class="slide" style="margin:0"><img src="${IMG[s[0]]}" alt="${s[1]}" loading="lazy"><figcaption>${s[1]}</figcaption></figure>`).join("")}</div><div class="sl-ctrl"><button class="arr" type="button" data-sl="${id}" data-dir="-1" aria-label="Назад">←</button><button class="arr" type="button" data-sl="${id}" data-dir="1" aria-label="Вперёд">→</button><div class="dots">${items.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div></div></div>`}
 function videos(){return `<div class="vids"><button class="vid lg" type="button" data-vid><img src="${IMG.mtn}" alt=""><span class="soon">Видео скоро</span><span class="play"></span><span class="cap"><span>Кампейн Drop 01 · Ала-Арча</span><span>02:14</span></span></button><div class="col"><button class="vid" type="button" data-vid><img src="${IMG.hood3}" alt=""><span class="soon">Видео скоро</span><span class="play"></span><span class="cap"><span>Бэкстейдж съёмки</span><span>00:58</span></span></button><button class="vid" type="button" data-vid><img src="${IMG.tags}" alt=""><span class="soon">Видео скоро</span><span class="play"></span><span class="cap"><span>Как мы шьём</span><span>01:30</span></span></button></div></div>`}
-const LOOK=[["r_zip_studio","Black Zip Hoodie ARZYSHMIT"],["r_erk_white","ERKINDIK · белая"],["r_erk_black","ERKINDIK · чёрная"],["r_tee_white","White T-Shirt"],["r_sweat","Штаны SHMITTY"],["r_tee_black","Oversize T-Shirt"],["r_zip_mtn","ARZYSHMIT · горы"]];
-const GAL=["r_erk_white","r_zip_mtn","r_crew","r_erk_black","r_tee_white","r_zip_studio","r_tee_black","r_sweat","bag","redtag","patches","tags","hood5","mtn","tee1","ant","key","mtn2","hood1","shirt"];
+const LOOK=[["g124","Grid Set · тёмно-синий"],["g162","Grid Set · серый меланж"],["g137","Grid Set · чёрный"],["g150","Штаны Grid Set · серые"],["g133","Grid Set · комплект"],["r_zip_studio","Black Zip Hoodie ARZYSHMIT"],["r_erk_white","ERKINDIK · белая"],["r_erk_black","ERKINDIK · чёрная"],["r_tee_white","White T-Shirt"],["r_sweat","Штаны SHMITTY"],["r_tee_black","Oversize T-Shirt"],["r_zip_mtn","ARZYSHMIT · горы"]];
+const GAL=["g124","g162","g146","g123","g160","g139","g136","g157","g144","g155","r_erk_white","r_zip_mtn","r_crew","r_erk_black","r_tee_white","r_zip_studio","r_tee_black","r_sweat","bag","redtag","patches","tags","hood5","mtn","tee1","ant","key","mtn2","hood1","shirt"];
 function about(){return head("о бренде и команде shmitt","О нас")+`
 <section class="sec"><div class="wrap about-lead"><h2>shmitt</h2><h3>Shmitt — бренд одежды из Бишкека на стыке улицы, гор и творчества. Муравей поднимает в 50 раз больше своего веса, и мы делаем одежду для тех, кто тоже тащит на себе большие цели. В команде дизайнеры, фотографы, видеографы и ребята, которые просто любят вещи, сделанные с умом. Built by everyone.</h3></div>
 <div class="wrap"><div class="facts"><div><b>2026</b><span>год основания бренда</span></div><div><b>100%</b><span>хлопок в футболках и худи</span></div><div><b>KG</b><span>отшито в Кыргызстане</span></div></div></div></section>
@@ -171,7 +182,7 @@ function home(){return `
 </div><span class="scroll">scroll</span></section>
 <section class="sec"><div class="wrap"><div class="sec-head"><h2>каталог</h2><a class="more" href="#shop">Весь каталог</a></div><div class="grid">${P.slice(0,4).map(card).join("")}</div></div></section>
 ${band("r_zip_mtn","explore · create","build · conquer")}
-<section class="sec"><div class="wrap"><div class="sec-head"><h2>лукбук drop 01</h2><a class="more" href="#shop">Купить образ</a></div>${slider("home",LOOK)}</div></section>
+<section class="sec"><div class="wrap"><div class="sec-head"><h2>лукбук grid set</h2><a class="more" href="#shop">Купить образ</a></div>${slider("home",LOOK)}</div></section>
 <section class="sec"><div class="wrap"><div class="sec-head"><h2>новости</h2></div><div class="news">${NEWS.map(n=>`<article class="nw"><div class="ph"><img src="${IMG[n.img]}" alt="" loading="lazy"></div><time>${n.d}</time><h3>${n.t}</h3><p>${n.p}</p></article>`).join("")}</div></div></section>
 <section class="sec"><div class="wrap split"><div class="txt"><h2>индивидуальный пошив</h2><h3>Это процесс создания одежды, сумок и аксессуаров, полностью соответствующий вашим индивидуальным требованиям и желаниям.</h3><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn fill" href="#services">Подробнее</a><a class="btn" href="#contacts">Контакты</a></div></div><div class="pics"><img src="${IMG.tags}" alt="Бирки Shmitt" loading="lazy"><img src="${IMG.redtag}" alt="Красная бирка Shmitt" loading="lazy"></div></div></section>
 ${band("ant","built by everyone","real essential for everyday life")}
@@ -224,9 +235,9 @@ function product(id){const p=P.find(x=>x.id===id);if(!p)return shop();const acc=
  return `<div class="wrap"><div class="crumbs" style="margin-top:28px"><a href="#home">Главная</a> / <a href="#shop">Каталог</a> / ${p.name}</div>
  <div class="pd"><div class="gal"><div class="thumbs">${p.img.map((k,i)=>`<button type="button" class="${i?"":"on"}" data-th="${k}"><img src="${IMG[k]}" alt=""></button>`).join("")}</div><div class="main-ph"><img id="mainImg" src="${IMG[p.img[0]]}" alt="${p.name}"></div></div>
  <div class="pinfo"><div class="crumbs" style="margin:0">${p.cat}</div><h1>${p.name}</h1><div class="price">${fmt(p.price)}</div><p style="margin:0;color:var(--muted)">${p.desc}</p>
- ${acc?"":`<div><div class="lbl">Размер</div><div class="sizes">${["XS","S","M","L","XL"].map(s=>`<button type="button" class="${s===size?"on":""}" data-sz="${s}">${s}</button>`).join("")}</div></div>`}
+ ${acc?"":`<div><div class="lbl">Размер</div><div class="sizes">${(p.sizes||["XS","S","M","L","XL"]).map(s=>`<button type="button" class="${s===size?"on":""}" data-sz="${s}">${s}</button>`).join("")}</div></div>`}
  <button class="btn fill" type="button" data-add="${p.id}" style="width:100%">Добавить в корзину</button>
- <div><details open><summary>Состав и уход</summary><p>${acc?"PVC, вышивка, плотный пластик.":"100% хлопок. Стирка при 30°, не отбеливать, гладить с изнанки."}</p></details><details><summary>Доставка</summary><p>По Бишкеку 1–2 дня, по Кыргызстану 2–5 дней.</p></details><details><summary>Возврат</summary><p>14 дней на обмен и возврат при сохранённых бирках.</p></details></div></div></div>
+ <div><details open><summary>Состав и уход</summary><p>${p.comp||(acc?"PVC, вышивка, плотный пластик.":"100% хлопок. Стирка при 30°, не отбеливать, гладить с изнанки.")}</p></details><details><summary>Доставка</summary><p>По Бишкеку 1–2 дня, по Кыргызстану 2–5 дней.</p></details><details><summary>Возврат</summary><p>14 дней на обмен и возврат при сохранённых бирках.</p></details></div></div></div>
  <div class="sec-head"><h2 style="font-size:clamp(24px,3vw,34px)">вам может понравиться</h2></div><div class="grid" style="margin-bottom:80px">${P.filter(x=>x.id!==p.id).slice(0,4).map(card).join("")}</div></div>`}
 
 function render(){const r=(location.hash||"#home").slice(1)||"home";let html;
