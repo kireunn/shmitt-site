@@ -17,8 +17,7 @@
 [hidden]{display:none!important}
 html{scroll-behavior:smooth;overflow-x:clip}
 body{overflow-x:clip}
-body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.6;transition:background .35s,color .35s}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.6;transition:background .35s,color .35s;padding-top:calc(65px + env(safe-area-inset-top,0px))}
 a{color:inherit}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
@@ -29,7 +28,8 @@ h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.15;text-wrap:b
 .ant-img{display:inline-block;background:var(--ant) center/contain no-repeat}
 
 /* top bar */
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--bg);border-bottom:1px solid var(--line);transition:background .35s}
+/* шапка fixed, а не sticky: на iPhone sticky отстаёт, когда выезжает адресная строка, и сверху видна страница */
+.top{position:fixed;top:0;left:0;right:0;padding-top:env(safe-area-inset-top,0px);z-index:50;background:var(--bg);border-bottom:1px solid var(--line);transition:background .35s}
 .top .wrap{display:flex;align-items:center;gap:16px;height:64px}
 .top .brand{width:116px;height:24px;flex:none}
 .nav{display:flex;gap:28px;margin-left:auto;margin-right:auto}
