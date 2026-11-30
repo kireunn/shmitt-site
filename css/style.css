@@ -15,7 +15,8 @@
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{overflow-x:clip}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.6;transition:background .35s,color .35s}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
 a{color:inherit}
@@ -194,8 +195,8 @@ main{min-height:60vh}
 .cl-ph .ant-w{width:18px;height:24px;background:url("../assets/logo/antW.png") center/contain no-repeat}
 @media (max-width:1000px){.cl{grid-template-columns:170px minmax(0,1fr)}.cl-ph{grid-column:1/-1;grid-row:1;position:relative;top:0;height:clamp(240px,48vw,420px)}}
 @media (max-width:640px){
- .cl{grid-template-columns:1fr}
- .cl-side{border-right:0;border-bottom:1.5px solid var(--fg);padding-block:20px;gap:14px;padding-right:max(16px,env(safe-area-inset-right,0px))}
+ .cl{grid-template-columns:minmax(0,1fr)}
+ .cl-side{min-width:0;border-right:0;border-bottom:1.5px solid var(--fg);padding-block:20px;gap:14px;padding-right:max(16px,env(safe-area-inset-right,0px))}
  .cl-nav{flex-direction:row;gap:18px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
  .cl-nav a{white-space:nowrap;font-size:16px}
  .cl-txt{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -355,9 +356,9 @@ details p{margin:10px 0 0;color:var(--muted);font-size:14px}
 .sl-ctrl{display:flex;align-items:center;gap:14px;margin-top:20px}
 .sl-ctrl button.arr{width:46px;height:46px;border:1.5px solid var(--fg);background:none;font-size:18px;display:grid;place-items:center}
 .sl-ctrl button.arr:hover{background:var(--fg);color:var(--bg)}
-.dots{display:flex;gap:6px;margin-left:auto}
-.dots i{width:22px;height:2px;background:var(--line);transition:.3s}
-.dots i.on{background:var(--fg);width:44px}
+.dots{display:flex;gap:6px;margin-left:auto;min-width:0;justify-content:flex-end}
+.dots i{flex:0 1 22px;min-width:6px;height:2px;background:var(--line);transition:.3s}
+.dots i.on{background:var(--fg);flex-basis:44px;min-width:16px}
 .wide .slide{flex-basis:100%;aspect-ratio:16/8}
 @media (max-width:800px){.wide .slide{aspect-ratio:4/5}}
 
