@@ -356,7 +356,7 @@ details p{margin:10px 0 0;color:var(--muted);font-size:14px}
 .sl-ctrl{display:flex;align-items:center;gap:14px;margin-top:20px}
 .sl-ctrl button.arr{width:46px;height:46px;border:1.5px solid var(--fg);background:none;font-size:18px;display:grid;place-items:center}
 .sl-ctrl button.arr:hover{background:var(--fg);color:var(--bg)}
-.dots{display:flex;gap:6px;margin-left:auto;min-width:0;justify-content:flex-end}
+.dots{display:flex;gap:6px;margin-left:auto;flex:1 1 0;min-width:0;justify-content:flex-end}
 .dots i{flex:0 1 22px;min-width:6px;height:2px;background:var(--line);transition:.3s}
 .dots i.on{background:var(--fg);flex-basis:44px;min-width:16px}
 .wide .slide{flex-basis:100%;aspect-ratio:16/8}
