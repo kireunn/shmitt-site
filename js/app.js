@@ -287,6 +287,9 @@ document.addEventListener("submit",e=>{if(e.target.id==="orderForm"){e.preventDe
 $("#cartBtn").onclick=openCart;$("#veil").onclick=closeCart;
 $("#burger").onclick=()=>{$("#menu").classList.add("open");$("#menu").setAttribute("aria-hidden","false")};$("#menuX").onclick=closeMenu;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("#side")?.classList.remove("open");closeCart();closeMenu();$("#lb")?.remove()}if($("#lb")&&(e.key==="ArrowRight"||e.key==="ArrowLeft"))lb(lbI+(e.key==="ArrowRight"?1:-1))});
-$("#themeBtn").onclick=()=>{const root=document.documentElement;const cur=root.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");root.dataset.theme=cur==="dark"?"light":"dark";try{localStorage.setItem("shmitt-theme",root.dataset.theme)}catch(e){}};
+$("#themeBtn").onclick=()=>{const root=document.documentElement;const cur=root.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");root.dataset.theme=cur==="dark"?"light":"dark";try{localStorage.setItem("shmitt-theme",root.dataset.theme)}catch(e){}tint()};
 try{const t=localStorage.getItem("shmitt-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}
+// цвет полосы браузера (адресная строка на телефоне) = фон сайта
+function tint(){const m=$("#themeColor");if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()||"#ffffff"}
+tint();matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",tint);
 window.addEventListener("hashchange",render);badge();render();
