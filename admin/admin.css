@@ -173,3 +173,4 @@ input[type=range]{width:100%;accent-color:var(--fg)}
 .one .one{grid-template-columns:minmax(0,1fr);gap:8px}
 .one .one .acts{gap:4px}
 .one .one .acts .b{min-height:32px;padding:0 10px;font-size:13px;flex:1 1 auto}
+.fld{align-content:start}
