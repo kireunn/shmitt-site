@@ -139,7 +139,9 @@ async function loadRemote(){const ref=await gh(`/git/ref/heads/${REPO.branch}`);
 
 /* ---------- вход ---------- */
 function login(err){S.mode=null;const tok=h("input",{class:"inp",type:"password",placeholder:"github_pat_…",autocomplete:"off"});
- const go=async()=>{const v=tok.value.trim();if(!v)return;S.token=v;busy("Проверяем доступ…");
+ const go=async()=>{const v=tok.value.replace(/s+/g,"");if(!v)return;
+  if(!/^(github_pat_|ghp_)/.test(v)){login("Это не ключ: он должен начинаться с github_pat_. Скопируйте его кнопкой копирования справа от ключа на GitHub.");return}
+  if(v.startsWith("github_pat_")&&v.length!==93){login(`Ключ скопировался не полностью: вставлено ${v.length} символов из 93. Скопируйте его кнопкой копирования справа от ключа на GitHub.`);return}S.token=v;busy("Проверяем доступ…");
   try{const r=await gh("");if(r.permissions&&!r.permissions.push)throw new Error("У токена нет права записи в репозиторий.");localStorage.setItem(LS_TOKEN,v);await start("gh")}
   catch(e){busy(false);S.token="";login(e.message)}};
  tok.addEventListener("keydown",e=>{if(e.key==="Enter")go()});
