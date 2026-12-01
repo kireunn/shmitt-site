@@ -139,7 +139,7 @@ async function loadRemote(){const ref=await gh(`/git/ref/heads/${REPO.branch}`);
 
 /* ---------- вход ---------- */
 function login(err){S.mode=null;const tok=h("input",{class:"inp",type:"password",placeholder:"github_pat_…",autocomplete:"off"});
- const go=async()=>{const v=tok.value.replace(/s+/g,"");if(!v)return;
+ const go=async(raw)=>{const v=(typeof raw==="string"?raw:tok.value).replace(/[^A-Za-z0-9_]/g,"");if(!v)return;
   if(!/^(github_pat_|ghp_)/.test(v)){login("Это не ключ: он должен начинаться с github_pat_. Скопируйте его кнопкой копирования справа от ключа на GitHub.");return}
   if(v.startsWith("github_pat_")&&v.length!==93){login(`Ключ скопировался не полностью: вставлено ${v.length} символов из 93. Скопируйте его кнопкой копирования справа от ключа на GitHub.`);return}S.token=v;busy("Проверяем доступ…");
   try{const r=await gh("");if(r.permissions&&!r.permissions.push)throw new Error("У токена нет права записи в репозиторий.");localStorage.setItem(LS_TOKEN,v);await start("gh")}
@@ -149,6 +149,7 @@ function login(err){S.mode=null;const tok=h("input",{class:"inp",type:"password"
  $("#root").replaceChildren(h("div",{class:"login"},h("div",{class:"box"},h("div",{class:"logo"}),h("div",{},h("h1",{style:"font-size:22px"},"Админка сайта"),h("p",{class:"hint",style:"margin:8px 0 0;font-size:14px"},"Товары, фото, тексты, фон — всё правится здесь и публикуется на сайт одной кнопкой.")),
   fld("Ключ доступа GitHub",null,tok),err?h("div",{class:"err"},err):null,
   h("button",{class:"b pri",type:"button",onclick:go},"Войти"),
+  navigator.clipboard&&navigator.clipboard.readText?h("button",{class:"b",type:"button",onclick:async()=>{try{const t=await navigator.clipboard.readText();if(!t.trim()){login("Буфер обмена пуст. Скопируйте ключ на GitHub кнопкой с двумя квадратиками.");return}go(t)}catch(e){login("Браузер не дал прочитать буфер обмена — разрешите доступ или вставьте ключ в поле вручную (Ctrl+V).")}}},"Вставить ключ из буфера и войти"):null,
   h("details",{},h("summary",{},"Где взять ключ (один раз, 2 минуты)"),h("ol",{style:"margin-top:10px"},
    h("li",{},"Войдите на GitHub в аккаунт, которому принадлежит сайт, и откройте ",h("a",{href:"https://github.com/settings/personal-access-tokens/new",target:"_blank",rel:"noopener"},"создание токена"),"."),
    h("li",{},"Token name — «Shmitt админка», Expiration — 1 год."),
