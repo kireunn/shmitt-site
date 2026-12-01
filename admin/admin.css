@@ -169,3 +169,7 @@ input[type=range]{width:100%;accent-color:var(--fg)}
  .modal .box{max-height:100vh;height:100%;border-radius:0}
 }
 .fld>label.chk{font-size:14.5px;text-transform:none;letter-spacing:0;color:var(--fg);font-weight:500;min-height:40px}
+/* фото внутри элемента списка: кнопки под фото, а не в узкой колонке рядом */
+.one .one{grid-template-columns:minmax(0,1fr);gap:8px}
+.one .one .acts{gap:4px}
+.one .one .acts .b{min-height:32px;padding:0 10px;font-size:13px;flex:1 1 auto}
