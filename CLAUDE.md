@@ -38,14 +38,19 @@ assets/originals/   реальные фото бренда в полном ра�
 
 `#home`, `#shop`, `#cat-<Категория>`, `#p-<id товара>`, `#about`, `#services`, `#showroom`, `#delivery`, `#contacts`, `#refund`, `#warranty`, `#payment`, `#privacy`, `#offer`. Функция `render()` в app.js.
 
-## Где менять данные (js/app.js)
+## Контент и админка
 
-- `IMG` — карта ключ → путь к фото.
-- `P` — товары: `id, name, cat, col, price, img:[ключи IMG], tag, n (порядок «новые»), desc`.
-- `CATS`, `COLS` — категории и коллекции каталога.
-- `NEWS` — новости на главной. `LOOK` — слайдер-лукбук. `GAL` — галерея «О нас».
-- `CL` — страницы клиентов и фото справа; `CLB` — тексты этих страниц.
-- `PAGES`, `SVC` — услуги, политика, оферта.
+Весь контент (товары, фото, тексты, фон первого экрана, контакты) — в **`data/content.json`**. `js/app.js` загружает его при старте (`boot()` → `useContent()`); в коде данных больше нет.
+
+**Админка: `/admin/`** (https://kireunn.github.io/shmitt-site/admin/). Статическая, без сервера:
+- вход по токену GitHub (fine-grained, Contents: Read and write, только репо shmitt-site), токен хранится в localStorage браузера;
+- читает `content.json` через GitHub API, «Опубликовать» — один коммит через Git Data API: content.json + новые фото + удалённые фото; Pages обновляется за 1–2 мин;
+- новые фото сжимаются в браузере до 1600 px JPEG и кладутся в `assets/img/u/`; до публикации лежат в IndexedDB `shmitt-admin`, черновик — localStorage `shmitt-admin-draft`;
+- «Предпросмотр» открывает сайт с `?preview` — сайт берёт черновик и новые фото из админки (window.opener или localStorage/IndexedDB);
+- на localhost есть «Открыть локально» — правки без публикации, кнопка скачивает content.json.
+
+Фото в контенте: ключ встроенного фото (`IMG` в app.js и `BUILTIN` в admin.js — держать одинаковыми) или путь `assets/img/u/…`.
+Структура content.json: `site` (контакты, соцсети), `hero` (фон bg, pos, тексты), `home` (полосы band1/band2, блоки indiv/corp, карточки svc), `videos`, `about`, `products` (id, name, cat, col, price, img[], tag, n, sizes[], comp, desc, hidden), `cats`, `cols`, `look`, `gal`, `news`, `services`, `clients` (страницы «Клиентам»: t, img, lead, rows[k,v]), `pages` (privacy, offer).
 
 ## Реальные товары (с Instagram shmitt.planet)
 
