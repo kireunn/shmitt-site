@@ -115,13 +115,16 @@ function drawGrid(){const g=$("#pgrid");if(!g)return;const l=list();
  $("#found").textContent=(F.col||F.cat)+" · "+l.length+" "+(l.length%10===1&&l.length%100!==11?"товар":[2,3,4].includes(l.length%10)&&![12,13,14].includes(l.length%100)?"товара":"товаров");
  g.innerHTML=l.length?l.map(card).join(""):`<div class="nores"><span class="ant-img"></span><b>Ничего не нашлось</b><p>Попробуйте другую категорию, цену или запрос.</p><button class="btn" type="button" data-reset>Сбросить фильтры</button></div>`;
  const a=(F.min-PMIN)/(PMAX-PMIN)*100,b=(F.max-PMIN)/(PMAX-PMIN)*100;const f=$("#rfill");if(f){f.style.left=a+"%";f.style.right=(100-b)+"%"}}
+// после смены фильтра — к началу списка товаров, если он ушёл выше экрана
+function toGrid(){const g=$(".shop");if(!g)return;const top=Math.max(0,g.getBoundingClientRect().top+scrollY-($(".top")?.offsetHeight||0));if(scrollY>top+4)window.scrollTo({top,behavior:"smooth"})}
 function shopSync(){document.querySelectorAll("[data-cat]").forEach(b=>b.classList.toggle("on",!F.col&&b.dataset.cat===F.cat));document.querySelectorAll("[data-col]").forEach(b=>b.classList.toggle("on",b.dataset.col===F.col));drawGrid()}
 document.addEventListener("input",e=>{const id=e.target.id;
  if(id==="q"){F.q=e.target.value.trim();drawGrid()}
  else if(id==="rMin"||id==="rMax"){let a=+$("#rMin").value,b=+$("#rMax").value;if(a>b-500){if(id==="rMin")a=b-500;else b=a+500;$("#rMin").value=a;$("#rMax").value=b}F.min=a;F.max=b;$("#pMin").value=sp(a);$("#pMax").value=sp(b);drawGrid()}});
 document.addEventListener("change",e=>{const id=e.target.id;
- if(id==="sort"){F.sort=e.target.value;drawGrid()}
- else if(id==="pMin"||id==="pMax"){const v=n=>Math.min(PMAX,Math.max(PMIN,parseInt(String(n).replace(/\D/g,""))||0));let a=v($("#pMin").value),b=v($("#pMax").value);if(a>b)[a,b]=[b,a];F.min=a;F.max=b;$("#rMin").value=a;$("#rMax").value=b;$("#pMin").value=sp(a);$("#pMax").value=sp(b);drawGrid()}});
+ if(id==="sort"){F.sort=e.target.value;drawGrid();toGrid()}
+ else if(id==="pMin"||id==="pMax"){const v=n=>Math.min(PMAX,Math.max(PMIN,parseInt(String(n).replace(/\D/g,""))||0));let a=v($("#pMin").value),b=v($("#pMax").value);if(a>b)[a,b]=[b,a];F.min=a;F.max=b;$("#rMin").value=a;$("#rMax").value=b;$("#pMin").value=sp(a);$("#pMax").value=sp(b);drawGrid();toGrid()}
+ else if(id==="rMin"||id==="rMax")toGrid()});
 
 let size="M";
 function product(id){const p=prod(id);if(!p)return shop();const sz=p.sizes||[];if(sz.length&&!sz.includes(size))size=sz.includes("M")?"M":sz[0];
@@ -162,8 +165,8 @@ function closeCart(){$("#drawer").classList.remove("on");$("#veil").classList.re
 function closeMenu(){$("#menu").classList.remove("open");$("#menu").setAttribute("aria-hidden","true")}
 
 document.addEventListener("click",e=>{const t=e.target.closest("[data-add],[data-cat],[data-col],[data-colt],[data-reset],[data-side],[data-sz],[data-th],[data-tab],[data-q],[data-close],[data-sl],[data-vid],[data-lb],[data-lbm],[data-lbx]");if(!t){if(e.target.id==="lb")e.target.remove();const sd=$("#side");if(sd&&sd.classList.contains("open")&&!sd.contains(e.target))sd.classList.remove("open");return}
- if(t.dataset.cat){F.cat=t.dataset.cat;F.col=null;shopSync();$("#side")?.classList.remove("open");return}
- if(t.dataset.col){F.col=t.dataset.col;shopSync();$("#side")?.classList.remove("open");return}
+ if(t.dataset.cat){F.cat=t.dataset.cat;F.col=null;shopSync();toGrid();$("#side")?.classList.remove("open");return}
+ if(t.dataset.col){F.col=t.dataset.col;shopSync();toGrid();$("#side")?.classList.remove("open");return}
  if(t.hasAttribute("data-colt")){F.colOpen=!F.colOpen;t.classList.toggle("open",F.colOpen);t.setAttribute("aria-expanded",F.colOpen);t.nextElementSibling.hidden=!F.colOpen;return}
  if(t.hasAttribute("data-reset")){Object.assign(F,{cat:"Все",col:null,q:"",min:PMIN,max:PMAX,sort:"def"});render();return}
  if(t.hasAttribute("data-side")){$("#side").classList.toggle("open");return}
