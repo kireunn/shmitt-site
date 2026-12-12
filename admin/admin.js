@@ -3,7 +3,8 @@
    Весь контент сайта — один файл data/content.json в репозитории GitHub (kireunn/shmitt-site).
    Админка читает его через GitHub API, даёт править, а «Опубликовать» делает один коммит:
    content.json + новые фото (сжатые в браузере до 1600 px) + удалённые фото. GitHub Pages обновляет сайт за 1–2 минуты.
-   Вход — токен GitHub (fine-grained, доступ Contents: read & write только к shmitt-site); хранится только в этом браузере. */
+   Вход — логин и пароль через Cloudflare Worker (папка worker/, адрес в API): ключ GitHub хранится на сервере.
+   Пока API пустой — вход ключом GitHub (fine-grained, Contents: read & write только к shmitt-site), он хранится только в этом браузере. */
 const REPO={owner:"kireunn",repo:"shmitt-site",branch:"main"};
 const SITE_URL="https://kireunn.github.io/shmitt-site/";
 const FILE="data/content.json",UPL="assets/img/u/";
@@ -11,9 +12,11 @@ const BUILTIN=["ant","hood1","hood3","hood4","hood5","mtn","mtn2","shirt","tee1"
  "p_pants","p_shorts","p_vest","p_rig","p_snow","p_cap2","p_beanie","p_bp1","p_bp2","p_tote","p_cam","p_wake",
  "r_erk_white","r_tee_white","r_zip_mtn","r_erk_black","r_tee_black","r_sweat","r_zip_studio","r_crew"];
 for(let n=120;n<=167;n++)if(![132,141,166].includes(n))BUILTIN.push("g"+n);
-const LS_TOKEN="shmitt-admin-token",LS_DRAFT="shmitt-admin-draft";
+const LS_TOKEN="shmitt-admin-token",LS_SESSION="shmitt-admin-session",LS_DRAFT="shmitt-admin-draft";
+/* адрес Cloudflare Worker для входа по логину и паролю; для проверки можно задать localStorage "shmitt-admin-api" */
+const API=(localStorage.getItem("shmitt-admin-api")||"").replace(/\/+$/,"")||"";
 
-const S={mode:null,token:"",base:null,data:null,saved:"",pending:{},local:{},files:[],trash:new Set(),view:"products",edit:null,q:"",cat:"",newIds:new Set()};
+const S={mode:null,auth:"",user:"",token:"",base:null,data:null,saved:"",pending:{},local:{},files:[],trash:new Set(),view:"products",edit:null,q:"",cat:"",newIds:new Set()};
 const $=s=>document.querySelector(s);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const fmt=n=>(+n||0).toLocaleString("ru-RU").replace(/,/g," ")+" сом";
@@ -126,9 +129,9 @@ function idb(op,key,val){return new Promise(res=>{let r;try{r=indexedDB.open("sh
   tx.oncomplete=()=>res(true);tx.onerror=()=>res(null)}})}
 
 /* ---------- GitHub API ---------- */
-async function gh(path,opt={}){const r=await fetch(path.startsWith("http")?path:`https://api.github.com/repos/${REPO.owner}/${REPO.repo}${path}`,{...opt,cache:"no-store",
+async function gh(path,opt={}){const viaApi=S.auth==="api";const r=await fetch(viaApi?API+"/gh"+path:`https://api.github.com/repos/${REPO.owner}/${REPO.repo}${path}`,{...opt,cache:"no-store",
   headers:{Authorization:"Bearer "+S.token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",...(opt.body?{"Content-Type":"application/json"}:{})}});
- if(!r.ok){let m="";try{m=(await r.json()).message}catch(e){}const err=new Error(r.status===401?"Токен не подходит или истёк.":r.status===403?"Нет прав на запись. Проверьте у токена Contents: Read and write.":r.status===404?"Репозиторий не найден или у токена нет к нему доступа.":r.status===409||r.status===422?"Конфликт при сохранении ("+m+"). Попробуйте ещё раз.":`Ошибка GitHub ${r.status}: ${m}`);err.status=r.status;throw err}
+ if(!r.ok){let m="";try{m=(await r.json()).message}catch(e){}const err=new Error(r.status===401?(viaApi?"Сессия закончилась. Войдите снова.":"Токен не подходит или истёк."):r.status===403?"Нет прав на запись. Проверьте у токена Contents: Read and write.":r.status===404?"Репозиторий не найден или у токена нет к нему доступа.":r.status===409||r.status===422?"Конфликт при сохранении ("+m+"). Попробуйте ещё раз.":`Ошибка GitHub ${r.status}: ${m}`);err.status=r.status;throw err}
  return r.status===204?null:r.json()}
 function b64utf8(b){const bin=atob(b.replace(/\s/g,""));const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new TextDecoder().decode(u)}
 function blob64(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(blob)})}
@@ -138,11 +141,11 @@ async function loadRemote(){const ref=await gh(`/git/ref/heads/${REPO.branch}`);
  return {base:{commit:ref.object.sha,tree:c.tree.sha,fileSha:f.sha},data:JSON.parse(b64utf8(b.content)),files:t.tree.filter(x=>x.type==="blob"&&/^assets\/img\/.+\.(jpe?g|png|webp)$/i.test(x.path)).map(x=>x.path)}}
 
 /* ---------- вход ---------- */
-function login(err){S.mode=null;const tok=h("input",{class:"inp",type:"password",placeholder:"github_pat_…",autocomplete:"off"});
+function login(err,useToken){S.mode=null;if(API&&!useToken){loginPass(err);return}const tok=h("input",{class:"inp",type:"password",placeholder:"github_pat_…",autocomplete:"off"});
  const go=async(raw)=>{const v=(typeof raw==="string"?raw:tok.value).replace(/[^A-Za-z0-9_]/g,"");if(!v)return;
   if(!/^(github_pat_|ghp_)/.test(v)){login("Это не ключ: он должен начинаться с github_pat_. Скопируйте его кнопкой копирования справа от ключа на GitHub.");return}
   if(v.startsWith("github_pat_")&&v.length!==93){login(`Ключ скопировался не полностью: вставлено ${v.length} символов из 93. Скопируйте его кнопкой копирования справа от ключа на GitHub.`);return}S.token=v;busy("Проверяем доступ…");
-  try{const r=await gh("");if(r.permissions&&!r.permissions.push)throw new Error("У токена нет права записи в репозиторий.");localStorage.setItem(LS_TOKEN,v);await start("gh")}
+  S.auth="token";try{const r=await gh("");if(r.permissions&&!r.permissions.push)throw new Error("У токена нет права записи в репозиторий.");localStorage.setItem(LS_TOKEN,v);await start("gh")}
   catch(e){busy(false);S.token="";login(e.message)}};
  tok.addEventListener("keydown",e=>{if(e.key==="Enter")go()});
  const local=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
@@ -157,13 +160,30 @@ function login(err){S.mode=null;const tok=h("input",{class:"inp",type:"password"
    h("li",{},"Permissions → Repository permissions → ",h("b",{},"Contents: Read and write"),"."),
    h("li",{},"Generate token → скопируйте и вставьте сюда.")),
    h("p",{class:"hint"},"Ключ хранится только в этом браузере. На чужом компьютере после работы нажмите «Выйти».")),
+  API?h("button",{class:"b ghost",type:"button",onclick:()=>login()},"← Войти по логину и паролю"):null,
   local?h("button",{class:"b ghost",type:"button",onclick:()=>start("local")},"Открыть локально без публикации (для разработки)"):null)));
  tok.focus()}
+
+function loginPass(err,who){const u=h("input",{class:"inp",type:"text",value:who||"",autocomplete:"username",autocapitalize:"none",spellcheck:"false",name:"username"});
+ const p=h("input",{class:"inp",type:"password",autocomplete:"current-password",name:"password"});
+ const go=async e=>{e&&e.preventDefault();const login_=u.value.trim(),pass=p.value;if(!login_||!pass){loginPass("Введите логин и пароль.",login_);return}busy("Входим…");
+  try{const r=await fetch(API+"/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({login:login_,password:pass})});
+   const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||"Не удалось войти ("+r.status+").");
+   localStorage.setItem(LS_SESSION,JSON.stringify({token:d.token,user:d.user,exp:d.exp}));S.auth="api";S.token=d.token;S.user=d.user;await start("gh")}
+  catch(e){busy(false);loginPass(e.message==="Failed to fetch"?"Нет связи с сервером входа. Проверьте интернет и попробуйте ещё раз.":e.message,login_)}};
+ const local=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+ $("#root").replaceChildren(h("div",{class:"login"},h("form",{class:"box",onsubmit:go},h("div",{class:"logo"}),h("div",{},h("h1",{style:"font-size:22px"},"Админка сайта"),h("p",{class:"hint",style:"margin:8px 0 0;font-size:14px"},"Товары, фото, тексты, фон — всё правится здесь и публикуется на сайт одной кнопкой.")),
+  fld("Логин",null,u),fld("Пароль",null,p),err?h("div",{class:"err"},err):null,
+  h("button",{class:"b pri",type:"submit"},"Войти"),
+  h("p",{class:"hint",style:"margin:0;font-size:13px"},"Забыли пароль — напишите разработчику сайта, он задаст новый."),
+  h("button",{class:"b ghost",type:"button",onclick:()=>login(null,true)},"Войти ключом GitHub (для разработчика)"),
+  local?h("button",{class:"b ghost",type:"button",onclick:()=>start("local")},"Открыть локально без публикации (для разработки)"):null)));
+ (who?p:u).focus()}
 
 async function start(mode){S.mode=mode;busy("Загружаем сайт…");
  try{if(mode==="gh"){const r=await loadRemote();S.base=r.base;S.data=r.data;S.files=r.files}
   else{S.base=null;S.data=await (await fetch("../data/content.json?v="+Date.now(),{cache:"no-store"})).json();S.files=[]}}
- catch(e){busy(false);if(mode==="gh"&&(e.status===401||e.status===404)){localStorage.removeItem(LS_TOKEN);login(e.message)}else{login("Не удалось загрузить: "+e.message)}return}
+ catch(e){busy(false);if(mode==="gh"&&(e.status===401||e.status===404)){localStorage.removeItem(S.auth==="api"?LS_SESSION:LS_TOKEN);login(e.message,S.auth==="token")}else{login("Не удалось загрузить: "+e.message)}return}
  S.saved=JSON.stringify(S.data);S.pending={};S.trash=new Set();
  const blobs=await idb("all")||{};for(const[p,b]of Object.entries(blobs))S.pending[p]={blob:b,url:URL.createObjectURL(b)};
  busy(false);
@@ -181,7 +201,7 @@ const VIEWS=[["products","Товары",()=>(S.data.products||[]).length],["home
 function shell(){const side=h("aside",{class:"side",id:"side"},h("div",{class:"logo"}),
   h("nav",{},VIEWS.map(([k,l,n])=>h("button",{type:"button",class:S.view===k?"on":"",onclick:()=>{S.view=k;S.edit=null;side.classList.remove("open");shell();window.scrollTo(0,0)}},l,n?h("small",{},n()):null))),
   h("div",{class:"bottom"},h("a",{href:SITE_URL,target:"_blank",rel:"noopener"},"Открыть сайт ↗"),S.mode==="gh"?h("a",{href:`https://github.com/${REPO.owner}/${REPO.repo}/commits/${REPO.branch}`,target:"_blank",rel:"noopener"},"История изменений ↗"):null,
-   h("button",{type:"button",onclick:async()=>{if(isDirty()&&!await ask("Выйти?","Неопубликованные правки останутся в этом браузере до следующего входа.","Выйти"))return;localStorage.removeItem(LS_TOKEN);S.token="";login()}},"Выйти")));
+   h("button",{type:"button",onclick:async()=>{if(isDirty()&&!await ask("Выйти?","Неопубликованные правки останутся в этом браузере до следующего входа.","Выйти"))return;localStorage.removeItem(LS_TOKEN);localStorage.removeItem(LS_SESSION);S.token="";S.auth="";login()}},S.user?"Выйти ("+S.user+")":"Выйти")));
  const bar=h("div",{class:"bar"},h("button",{class:"b mob",type:"button","aria-label":"Меню",onclick:()=>side.classList.toggle("open")},"☰"),h("div",{class:"st",id:"st"}),
   h("button",{class:"b ghost",type:"button",id:"revBtn",onclick:async()=>{if(await ask("Отменить все изменения?","Вернётся то, что сейчас опубликовано на сайте. Новые загруженные фото тоже удалятся.","Отменить изменения",true)){discardLocal();shell();toast("Изменения отменены")}}},"Отменить изменения"),
   h("button",{class:"b",type:"button",onclick:preview},"Предпросмотр"),
@@ -334,4 +354,6 @@ async function publish(){const probs=check();
  catch(e){busy(false);toast("Не опубликовано: "+e.message,{bad:1})}}
 
 /* ---------- старт ---------- */
-(function(){const t=localStorage.getItem(LS_TOKEN);if(t){S.token=t;start("gh")}else login()})();
+(function(){let s=null;try{s=JSON.parse(localStorage.getItem(LS_SESSION)||"null")}catch(e){}
+ if(API&&s&&s.token&&s.exp>Date.now()){S.auth="api";S.token=s.token;S.user=s.user;start("gh");return}
+ const t=localStorage.getItem(LS_TOKEN);if(t){S.auth="token";S.token=t;start("gh")}else login()})();

@@ -1,0 +1,16 @@
+name = "shmitt-admin"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+REPO = "kireunn/shmitt-site"
+# откуда разрешено открывать админку (через запятую); localhost разрешён всегда
+ORIGINS = "https://kireunn.github.io,https://shmittplanet.com,https://www.shmittplanet.com"
+
+# не больше 10 попыток входа в минуту с одного IP
+[[ratelimits]]
+name = "LOGIN_LIMIT"
+namespace_id = "1001"
+  [ratelimits.simple]
+  limit = 10
+  period = 60
