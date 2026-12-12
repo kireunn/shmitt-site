@@ -40,6 +40,8 @@ assets/originals/   реальные фото бренда в полном ра�
 
 ## Контент и админка
 
+Вход в админку — логин и пароль через Cloudflare Worker в `worker/` (ключ GitHub хранится в секрете Worker, сессия 30 дней, `admin.js` ходит на `API + "/gh/…"`). Адрес Worker — `const API` в `admin/admin.js`; пока он пустой, вход старым способом, ключом GitHub. Запуск и пользователи — `worker/README.md`. Секреты (`.dev.vars`, `.users.json`) в git не попадают.
+
 Весь контент (товары, фото, тексты, фон первого экрана, контакты) — в **`data/content.json`**. `js/app.js` загружает его при старте (`boot()` → `useContent()`); в коде данных больше нет.
 
 **Админка: `/admin/`** (https://kireunn.github.io/shmitt-site/admin/). Статическая, без сервера:
